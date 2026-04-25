@@ -11,6 +11,7 @@ const Contact = ({ contact = {} }) => {
     e.preventDefault();
     const text = `New Consultation Request From My Website:\nName: ${formData.name}\nEmail: ${formData.email}\nMessage: ${formData.message}`;
     window.open(`https://t.me/${contact.phone || '+213675675699'}?text=${encodeURIComponent(text)}`, '_blank');
+    setFormData({ name: '', email: '', message: '' });
   };
 
   return (

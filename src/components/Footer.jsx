@@ -1,34 +1,52 @@
 import React from 'react';
-import { Building2 } from 'lucide-react';
+import { Compass } from 'lucide-react';
 
-const Footer = ({ name }) => {
+const toTitleCase = (str) =>
+  str ? str.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '';
+
+const footerLinks = [
+  { href: '#about', label: 'About' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#education', label: 'Education' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#contact', label: 'Contact' },
+];
+
+const Footer = ({ name, title }) => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-950 border-t border-slate-900 py-12">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        <div className="flex items-center gap-2 group cursor-pointer">
-          <div className="p-1 rounded-md bg-gradient-to-br from-indigo-700 to-indigo-500 text-white transition-transform duration-300 group-hover:scale-110">
-            <Building2 size={16} strokeWidth={2.5} />
-          </div>
-          <span className="font-extrabold text-sm tracking-tight text-white uppercase">
-            Civil Engineering
+    <footer className="border-t border-border bg-muted/40 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
+          <div>
+            <p className="text-sm font-bold text-foreground leading-none">
+              {toTitleCase(name)}
+            </p>
+            <p className="font-mono text-[11px] text-muted-foreground mt-1">
+              {title || 'Civil Engineer'}
+            </p>
+          </div>
         </div>
 
-        <p className="text-sm text-slate-400 text-center md:text-left">
-          &copy; {currentYear} {name}. All rights reserved.
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+          {footerLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="hover:text-foreground transition-colors"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <p className="font-mono text-xs text-muted-foreground">
+          &copy; {currentYear} {toTitleCase(name)}
         </p>
-
-        <div className="flex items-center gap-4 text-sm text-slate-500 font-medium">
-          <span className="hover:text-indigo-400 transition-colors cursor-default">Structural Insights</span>
-          <span>•</span>
-          <span className="hover:text-indigo-400 transition-colors cursor-default">Excellence</span>
-          <span>•</span>
-          <span className="hover:text-indigo-400 transition-colors cursor-default">Innovation</span>
-        </div>
-        
       </div>
     </footer>
   );

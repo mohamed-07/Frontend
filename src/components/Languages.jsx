@@ -1,25 +1,71 @@
 import React from 'react';
-import { SectionTitle } from './About';
 import { Globe } from 'lucide-react';
+import SectionHeader from './SectionHeader';
+import { Card, CardContent } from '@/components/ui/card';
+
+const getProficiencyMeta = (level = '') => {
+  const norm = level.trim().toLowerCase();
+  if (norm === 'native') return { segments: 6, label: 'Native Proficiency' };
+  if (norm.startsWith('c2')) return { segments: 6, label: 'Proficient (C2)' };
+  if (norm.startsWith('c1')) return { segments: 5, label: 'Advanced (C1)' };
+  if (norm.startsWith('b2')) return { segments: 4, label: 'Upper Intermediate (B2)' };
+  if (norm.startsWith('b1')) return { segments: 3, label: 'Intermediate (B1)' };
+  if (norm.startsWith('a2')) return { segments: 2, label: 'Elementary (A2)' };
+  if (norm.startsWith('a1')) return { segments: 1, label: 'Beginner (A1)' };
+  return { segments: 3, label: level };
+};
 
 const Languages = ({ languages = [] }) => {
   return (
-    <section id="languages" className="py-24 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    <section id="languages" className="py-20 sm:py-24 bg-muted/35 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <SectionTitle label="Communication" title="Languages" />
+        <SectionHeader
+          index="05"
+          label="Communication"
+          title="Languages"
+        />
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl">
-          {languages.map((lang, idx) => (
-            <div key={idx} className={`fade-in-up delay-${(idx + 1) * 100} bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4`}>
-              <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center shrink-0">
-                <Globe size={24} />
-              </div>
-              <div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white">{lang.language}</h4>
-                <p className="text-indigo-600 dark:text-indigo-400 text-sm font-semibold mt-0.5">{lang.level}</p>
-              </div>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl">
+          {languages.map((lang) => {
+            const { segments, label } = getProficiencyMeta(lang.level);
+            return (
+              <Card key={lang.language} className="transition-colors hover:border-primary/40">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                        <Globe className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <h3 className="text-base font-bold text-foreground">
+                        {lang.language}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-primary bg-accent px-2 py-0.5 rounded">
+                      {lang.level}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div
+                      className="grid grid-cols-6 gap-1.5"
+                      role="img"
+                      aria-label={`${lang.language}: ${label}`}
+                    >
+                      {Array.from({ length: 6 }).map((_, idx) => (
+                        <span
+                          key={idx}
+                          className={`h-1.5 rounded-full ${
+                            idx < segments ? 'bg-primary' : 'bg-border'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">{label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>

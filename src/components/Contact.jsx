@@ -1,168 +1,285 @@
 import React, { useState, useCallback } from 'react';
-import { SectionTitle } from './About';
-import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Copy,
+  Check,
+} from 'lucide-react';
+import SectionHeader from './SectionHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const Contact = ({ contact = {} }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copiedField, setCopiedField] = useState(null);
 
-  // ✅ Fix 4 & 5: useCallback + functional update to avoid stale closure
   const handleChange = useCallback((e) => {
     const { id, value } = e.target;
-    setFormData(prev => ({ ...prev, [id]: value }));
+    setFormData((prev) => ({ ...prev, [id]: value }));
+    setErrorMsg('');
   }, []);
+
+  const handleCopy = async (value, field) => {
+    if (!value || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      // Clipboard access may be blocked in non-HTTPS contexts
+    }
+  };
 
   const handleSendTelegram = (e) => {
     e.preventDefault();
+    setErrorMsg('');
 
-    // ✅ Fix 2: trim whitespace from all fields
     const name = formData.name.trim();
     const email = formData.email.trim();
-    const message = formData.message.trim().slice(0, 1000); // max 1000 chars
+    const message = formData.message.trim().slice(0, 1000);
 
-    // ✅ Fix 1: no hardcoded phone — show error if missing
-    if (!contact.phone) {
-      alert('Contact phone is not configured.');
+    if (!name || !email || !message) {
+      setErrorMsg('Please complete all required fields before sending.');
       return;
     }
 
-    // ✅ Fix 7: disable button during submission
+    if (!contact.phone) {
+      setErrorMsg('Contact phone is not configured. Please use email instead.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     const text = `New Consultation Request From My Website:\nName: ${name}\nEmail: ${email}\nMessage: ${message}`;
-    window.open(`https://t.me/${contact.phone}?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(
+      `https://t.me/${contact.phone}?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
 
     setFormData({ name: '', email: '', message: '' });
-
-    // ✅ Fix 3: show success feedback to user
     setSubmitted(true);
+    setIsSubmitting(false);
+
     setTimeout(() => {
       setSubmitted(false);
-      setIsSubmitting(false);
-    }, 4000);
+    }, 5000);
   };
 
   return (
-    <section id="contact" className="py-24 bg-white dark:bg-slate-950 transition-colors duration-300">
+    <section id="contact" className="py-20 sm:py-24 bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <SectionTitle label="Get in touch" title="Contact Me" />
+        <SectionHeader
+          index="06"
+          label="Get in Touch"
+          title="Contact"
+          description="Available for civil engineering consulting, site supervision, and structural project collaboration."
+        />
 
-        <div className="mt-12 flex flex-col lg:flex-row gap-12 lg:gap-20">
-          {/* Contact Info */}
-          <div className="lg:w-1/3 space-y-8 fade-in-up delay-100">
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              Available for consulting and professional engineering services. Feel free to reach out to discuss your next project.
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Direct contact channels */}
+          <div className="lg:col-span-5 space-y-4">
+            <Card>
+              <CardContent className="p-0 divide-y divide-border">
+                {contact.address && (
+                  <div className="flex items-start gap-3.5 p-5">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        Location
+                      </p>
+                      <p className="text-sm font-medium text-foreground mt-0.5 leading-relaxed">
+                        {contact.address}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
-            {/* ✅ Fix (minor): extracted into array to avoid repeating JSX */}
-            <div className="space-y-6">
-              {[
-                {
-                  icon: <MapPin size={20} />,
-                  label: 'Location',
-                  content: <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">{contact.address}</p>,
-                },
-                {
-                  icon: <Mail size={20} />,
-                  label: 'Email',
-                  content: (
-                    <a href={`mailto:${contact.email}`} className="text-indigo-600 dark:text-indigo-400 hover:underline text-sm break-all">
-                      {contact.email}
-                    </a>
-                  ),
-                },
-                {
-                  icon: <Phone size={20} />,
-                  label: 'Phone / Telegram',
-                  content: <p className="text-slate-600 dark:text-slate-400 text-sm">{contact.phone}</p>,
-                },
-              ].map(({ icon, label, content }) => (
-                <div key={label} className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center shrink-0">
-                    {icon}
+                {contact.email && (
+                  <div className="flex items-start justify-between gap-3 p-5">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                        <Mail className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                          Email
+                        </p>
+                        <a
+                          href={`mailto:${contact.email}`}
+                          className="text-sm font-medium text-primary hover:underline break-all mt-0.5 inline-block"
+                        >
+                          {contact.email}
+                        </a>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleCopy(contact.email, 'email')}
+                      aria-label="Copy email address"
+                      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+                    >
+                      {copiedField === 'email' ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-1">{label}</h4>
-                    {content}
+                )}
+
+                {contact.phone && (
+                  <div className="flex items-start justify-between gap-3 p-5">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                        <Phone className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                          Phone / Telegram
+                        </p>
+                        <a
+                          href={`tel:${contact.phone}`}
+                          className="font-mono text-sm font-medium text-foreground hover:text-primary transition-colors mt-0.5 inline-block"
+                        >
+                          {contact.phone}
+                        </a>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleCopy(contact.phone, 'phone')}
+                      aria-label="Copy phone number"
+                      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+                    >
+                      {copiedField === 'phone' ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
                   </div>
-                </div>
-              ))}
-            </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Contact Form */}
-          <div className="lg:w-2/3 fade-in-up delay-200">
-            <form onSubmit={handleSendTelegram} className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+          {/* Consultation form */}
+          <div className="lg:col-span-7">
+            <Card>
+              <CardContent className="p-6 sm:p-8">
+                <form onSubmit={handleSendTelegram} noValidate className="space-y-5">
+                  {submitted && (
+                    <div
+                      role="status"
+                      className="flex items-center gap-2.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-400"
+                    >
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Your request has been prepared in Telegram.</span>
+                    </div>
+                  )}
 
-              {/* ✅ Fix 3: success message */}
-              {submitted && (
-                <div className="flex items-center gap-3 mb-6 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg text-green-700 dark:text-green-400 text-sm font-medium">
-                  <CheckCircle size={18} />
-                  Your request was sent successfully via Telegram!
-                </div>
-              )}
+                  {errorMsg && (
+                    <div
+                      role="alert"
+                      className="flex items-center gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+                    >
+                      <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Name</label>
-                  {/* ✅ Fix 6: added name attribute + placeholder */}
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="John Doe"
-                    required
-                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white transition-shadow"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Email</label>
-                  {/* ✅ Fix 6: added name attribute + placeholder */}
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="john@example.com"
-                    required
-                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white transition-shadow"
-                  />
-                </div>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="name"
+                        className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                      >
+                        Full Name
+                      </label>
+                      <Input
+                        id="name"
+                        name="name"
+                        type="text"
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="Your name"
+                        required
+                      />
+                    </div>
 
-              <div className="space-y-2 mb-8">
-                <label htmlFor="message" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Message</label>
-                {/* ✅ Fix 6: added name attribute + placeholder */}
-                <textarea
-                  id="message"
-                  name="message"
-                  rows="5"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about your project..."
-                  required
-                  className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white transition-shadow resize-none"
-                />
-              </div>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="email"
+                        className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                      >
+                        Email Address
+                      </label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="you@company.com"
+                        required
+                      />
+                    </div>
+                  </div>
 
-              {/* ✅ Fix 7: disabled state during submission */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <Send size={18} />
-                {isSubmitting ? 'Sending...' : 'Send Request via Telegram'}
-              </button>
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="message"
+                      className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      Project Details
+                    </label>
+                    <Textarea
+                      id="message"
+                      name="message"
+                      rows={5}
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Describe your project scope, location, or inquiry..."
+                      required
+                      className="resize-none"
+                    />
+                  </div>
 
-            </form>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                    <p className="text-xs text-muted-foreground">
+                      Opens Telegram with your pre-filled consultation message.
+                    </p>
+                    <Button
+                      type="submit"
+                      size="lg"
+                      disabled={isSubmitting}
+                      className="gap-2 w-full sm:w-auto"
+                    >
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      <span>{isSubmitting ? 'Sending...' : 'Send via Telegram'}</span>
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
           </div>
         </div>
-
       </div>
     </section>
   );

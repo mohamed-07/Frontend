@@ -1,60 +1,137 @@
 import React from 'react';
+import { ArrowRight, Download, MapPin, Building2, Ruler, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import profilePhoto from '../assets/profileImage.png';
-// import spyder from '../assets/spyder.jpg';
 
-const toTitleCase = str =>
-  str ? str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : '';
+const toTitleCase = (str) =>
+  str ? str.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '';
 
-const Hero = ({ name, title, profile }) => {
+const highlights = [
+  {
+    icon: Building2,
+    label: 'Specialization',
+    value: 'Structures & R+7 Concrete',
+  },
+  {
+    icon: ShieldCheck,
+    label: 'Focus',
+    value: 'Site Supervision & QA/QC',
+  },
+  {
+    icon: Ruler,
+    label: 'Core Tools',
+    value: 'AutoCAD · ETABS · SAP2000',
+  },
+];
+
+const Hero = ({ name, title, profile, location }) => {
+  const displayName = toTitleCase(name);
+  const shortLocation = location ? location.split(',').slice(-2).join(',').trim() : 'Chlef, Algeria';
+
   return (
-    <section className="relative min-h-[92vh] flex items-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-hidden">
-      {/* Decorative blobs */}
-      <div className="absolute top-16 right-8 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-8 left-4 w-96 h-96 bg-indigo-800/15 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative border-b border-border blueprint-grid overflow-hidden">
+      {/* Subtle radial vignette so grid fades cleanly at edges */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background"
+        aria-hidden="true"
+      />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 w-full py-20 flex flex-col-reverse md:flex-row items-center gap-12 md:gap-16 relative z-10">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Primary editorial column */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="fade-in-up inline-flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="font-mono uppercase tracking-wider text-foreground font-semibold">
+                {title}
+              </span>
+              <span className="text-border" aria-hidden="true">|</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                {shortLocation}
+              </span>
+            </div>
 
-        {/* Text content */}
-        <div className="flex-1 text-center md:text-left space-y-6">
-          <div className="fade-in-up inline-flex items-center gap-2 text-indigo-300 text-xs font-bold tracking-widest uppercase bg-indigo-950/60 border border-indigo-700/40 rounded-full px-4 py-1.5">
-            🏗️ {title}
+            <h1 className="fade-in-up delay-100 text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-foreground leading-[1.1]">
+              {displayName}
+            </h1>
+
+            <p className="fade-in-up delay-200 text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+              {profile}
+            </p>
+
+            <div className="fade-in-up delay-300 flex flex-wrap items-center gap-3 pt-1">
+              <Button asChild size="lg" className="gap-2">
+                <a href="#contact">
+                  <span>Get in Touch</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <a href="#experience">View Experience</a>
+              </Button>
+              <Button asChild variant="ghost" size="lg" className="gap-2 text-muted-foreground hover:text-foreground">
+                <a
+                  href="/cv.pdf"
+                  download="Bouabdallah_Ouchene_CV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download CV</span>
+                </a>
+              </Button>
+            </div>
+
+            {/* Engineering specification strip */}
+            <dl className="fade-in-up delay-400 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-border">
+              {highlights.map((item) => (
+                <div key={item.label} className="flex items-start gap-2.5">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                    {React.createElement(item.icon, { className: 'h-3.5 w-3.5', 'aria-hidden': 'true' })}
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {item.label}
+                    </dt>
+                    <dd className="text-sm font-semibold text-foreground mt-0.5">
+                      {item.value}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h1 className="fade-in-up delay-100 text-4xl md:text-6xl font-extrabold text-white leading-tight tracking-tight">
-            {toTitleCase(name)}
-          </h1>
-          <p className="fade-in-up delay-200 text-base md:text-lg text-slate-300 max-w-xl leading-relaxed">
-            {profile}
-          </p>
-          <div className="fade-in-up delay-300 flex flex-wrap gap-4 justify-center md:justify-start">
-            <a href="#contact"
-              className="px-6 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-all duration-200 hover:scale-105 shadow-lg shadow-indigo-900/50">
-              Get in Touch
-            </a>
-            <a href="#experience"
-              className="px-6 py-3 rounded-lg border border-slate-600 hover:border-indigo-400 text-slate-300 hover:text-white font-semibold transition-all duration-200 hover:scale-105">
-              View Experience
-            </a>
-            <a href="/cv.pdf" download="Bouabdallah_Ouchene_CV.pdf" target="_blank" rel="noopener noreferrer"
-              className="px-6 py-3 rounded-lg border border-indigo-600/50 hover:border-indigo-400 text-indigo-300 hover:text-white font-semibold transition-all duration-200 hover:scale-105 flex items-center gap-2">
-              ⬇ Download CV
-            </a>
-          </div>
-        </div>
 
-        {/* Animated profile image */}
-        <div className="fade-in-up delay-200 flex-shrink-0">
-          <div className="hero-float relative transition-transform duration-500 hover:scale-105 cursor-pointer rounded-full p-1.5 shadow-indigo-500/50 shadow-lg group" style={{ width: '17rem', height: '17rem' }}>
-            {/* Spinning background ring */}
-            <div className="spin-slow absolute inset-0 rounded-full"
-              style={{ background: 'conic-gradient(from 0deg, #818cf8, #4f46e5, #06b6d4, #6366f1, #818cf8)' }} />
-            
-            {/* Inner image container */}
-            <div className="relative w-full h-full bg-slate-900 rounded-full p-1.5 z-10">
-              <img src={profilePhoto} alt={toTitleCase(name)} className="w-full h-full object-cover rounded-full shadow-2xl" />
+          {/* Framed portrait column */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end fade-in-up delay-200">
+            <div className="relative w-64 sm:w-72 md:w-80">
+              {/* Architectural offset frame */}
+              <div
+                className="absolute -inset-3 rounded-xl border border-border bg-muted/40"
+                aria-hidden="true"
+              />
+              <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+                <img
+                  src={profilePhoto}
+                  alt={`Portrait of ${displayName}, Civil Engineer`}
+                  className="aspect-[4/5] w-full object-cover object-top"
+                />
+                <div className="border-t border-border bg-card/95 px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">{displayName}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">
+                      M.Sc. Structural Engineering
+                    </p>
+                  </div>
+                  <span className="font-mono text-[11px] font-semibold text-primary bg-accent px-2 py-0.5 rounded">
+                    ENG-DZ
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );

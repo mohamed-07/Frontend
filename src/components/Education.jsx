@@ -1,18 +1,27 @@
 import React from 'react';
-import { SectionTitle } from './About';
+import SectionHeader from './SectionHeader';
 import EducationCard from './EducationCard';
 
 const Education = ({ education = [] }) => {
   return (
-    <section id="education" className="py-24 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    <section id="education" className="py-20 sm:py-24 bg-muted/35 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <SectionTitle label="Academic Background" title="Education" />
-        
-        <div className="max-w-4xl mx-auto mt-12 space-y-6">
-          {education.map((edu, index) => (
-            <EducationCard key={index} edu={edu} index={index} />
-          ))}
-        </div>
+        <SectionHeader
+          index="03"
+          label="Academic Background"
+          title="Education"
+          description="Structural engineering foundation and academic research in reinforced concrete systems."
+        />
+
+        {education.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No education records available.</p>
+        ) : (
+          <div className="max-w-4xl space-y-4">
+            {education.map((edu) => (
+              <EducationCard key={`${edu.degree}-${edu.start_date}`} edu={edu} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

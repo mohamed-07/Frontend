@@ -1,35 +1,59 @@
 import React from 'react';
+import { GraduationCap, MapPin, Award } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 
-const formatYear = dateStr => dateStr ? new Date(dateStr).getFullYear() : '';
+const formatYear = (dateStr) => (dateStr ? new Date(dateStr).getFullYear() : '');
 
-const EducationCard = ({ edu, index }) => (
-  <div className={`fade-in-up delay-${(index + 1) * 100} flex flex-col sm:flex-row gap-5 p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow duration-300`}>
+const EducationCard = ({ edu }) => (
+  <Card className="transition-colors duration-200 hover:border-primary/40">
+    <CardContent className="p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+        {/* Monospace academic period */}
+        <div className="sm:w-32 shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2.5 py-1 font-mono text-xs font-semibold text-foreground">
+            {formatYear(edu.start_date)} – {formatYear(edu.end_date)}
+          </span>
+        </div>
 
-    {/* Year badge */}
-    <div className="sm:w-28 flex-shrink-0">
-      <span className="inline-flex items-center justify-center text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800 rounded-lg px-3 py-2 text-center leading-tight">
-        {formatYear(edu.start_date)}<br />–<br />{formatYear(edu.end_date)}
-      </span>
-    </div>
+        {/* Details */}
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="text-base sm:text-lg font-bold text-foreground leading-snug">
+              {edu.degree}
+            </h3>
+            {edu.final_grade && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                Grade: {edu.final_grade}
+              </span>
+            )}
+          </div>
 
-    {/* Details */}
-    <div className="flex-1 space-y-1">
-      <h3 className="font-bold text-slate-900 dark:text-white text-base leading-snug">{edu.degree}</h3>
-      <p className="text-indigo-600 dark:text-indigo-400 text-sm font-semibold">{edu.institution}</p>
-      <p className="text-slate-400 dark:text-slate-500 text-xs">📍 {edu.location}</p>
-      {edu.final_grade && (
-        <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
-          🎓 Grade: {edu.final_grade}
-        </p>
-      )}
-      {edu.thesis && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-2 border-l-2 border-indigo-300 dark:border-indigo-700 pl-3 leading-relaxed">
-          Thesis: {edu.thesis}
-        </p>
-      )}
-    </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
+              <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {edu.institution}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {edu.location}
+            </span>
+          </div>
 
-  </div>
+          {edu.thesis && (
+            <div className="mt-3 rounded-md border-l-2 border-primary bg-muted/50 px-3.5 py-2.5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
+                Master Thesis
+              </p>
+              <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
+                {edu.thesis}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </CardContent>
+  </Card>
 );
 
 export default EducationCard;

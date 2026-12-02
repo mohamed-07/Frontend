@@ -7,7 +7,7 @@ const Education = ({ education = [] }) => {
     <section id="education" className="py-20 sm:py-24 bg-muted/35 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <SectionHeader
-          index="03"
+          index="04"
           label="Academic Background"
           title="Education"
           description="Structural engineering foundation and academic research in reinforced concrete systems."

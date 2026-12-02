@@ -3,6 +3,7 @@ import Header from "./components/Header";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Experience from "./components/Experience";
+import Projects from "./components/Projects";
 import Education from "./components/Education";
 import Skills from "./components/Skills";
 import Languages from "./components/Languages";
@@ -49,6 +50,7 @@ function App() {
           profile={portfolio.profile}
           location={portfolio.contact?.address}
           skills={portfolio.skills}
+          dark={dark}
         />
         <About
           profile={portfolio.profile}
@@ -56,6 +58,7 @@ function App() {
           location={portfolio.contact?.address}
         />
         <Experience experience={portfolio.experience} />
+        <Projects dark={dark} />
         <Education education={portfolio.education} />
         <Skills skills={portfolio.skills} />
         <Languages languages={portfolio.languages} />

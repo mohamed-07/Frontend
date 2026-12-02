@@ -79,7 +79,7 @@ const Contact = ({ contact = {} }) => {
     <section id="contact" className="py-20 sm:py-24 bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <SectionHeader
-          index="06"
+          index="07"
           label="Get in Touch"
           title="Contact"
           description="Available for civil engineering consulting, site supervision, and structural project collaboration."

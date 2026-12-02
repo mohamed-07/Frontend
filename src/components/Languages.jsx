@@ -20,7 +20,7 @@ const Languages = ({ languages = [] }) => {
     <section id="languages" className="py-20 sm:py-24 bg-muted/35 border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <SectionHeader
-          index="05"
+          index="06"
           label="Communication"
           title="Languages"
         />

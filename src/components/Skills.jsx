@@ -79,7 +79,7 @@ const Skills = ({ skills }) => {
     <section id="skills" className="py-20 sm:py-24 bg-background border-b border-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <SectionHeader
-          index="04"
+          index="05"
           label="Technical Toolkit"
           title="Skills & Software"
           description="CAD drafting, structural analysis software, and project documentation tools."

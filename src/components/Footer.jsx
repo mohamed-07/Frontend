@@ -7,6 +7,7 @@ const toTitleCase = (str) =>
 const footerLinks = [
   { href: '#about', label: 'About' },
   { href: '#experience', label: 'Experience' },
+  { href: '#projects', label: 'Projects' },
   { href: '#education', label: 'Education' },
   { href: '#skills', label: 'Skills' },
   { href: '#contact', label: 'Contact' },

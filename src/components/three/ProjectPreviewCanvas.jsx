@@ -92,24 +92,27 @@ const ProjectPreviewCanvas = ({ variant = 'mixed-frame', isDark = false, title }
     renderer.render(scene, camera);
 
     let rafId = null;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
-    const animate = () => {
+    const animate = (timestamp) => {
       rafId = requestAnimationFrame(animate);
+      timer.update(timestamp);
       if (!isVisible || reducedMotion) return;
 
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const dt = Math.min(timer.getDelta(), 0.05);
       const speed = hoveredRef.current ? 0.55 : 0.12;
       pivot.rotation.y += dt * speed;
       renderer.render(scene, camera);
     };
 
     if (!reducedMotion) {
-      animate();
+      rafId = requestAnimationFrame(animate);
     }
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      timer.dispose();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       disposeObject3D(scene);

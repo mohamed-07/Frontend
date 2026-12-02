@@ -196,14 +196,16 @@ const StructuralBuildingCanvas = ({ mode = 'auto', isDark = false }) => {
     }
 
     let rafId = null;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
-    const animate = () => {
+    const animate = (timestamp) => {
       rafId = requestAnimationFrame(animate);
+      timer.update(timestamp);
       if (!isVisible) return;
 
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
 
       // Update morph target based on mode
       const currentMode = modeRef.current;
@@ -244,11 +246,12 @@ const StructuralBuildingCanvas = ({ mode = 'auto', isDark = false }) => {
     };
 
     if (!reducedMotion) {
-      animate();
+      rafId = requestAnimationFrame(animate);
     }
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      timer.dispose();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
